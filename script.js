@@ -1,3 +1,7 @@
+// Names typed in the form or sent by a Bluetooth device are text, never HTML
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 // BLE variables
 const pairWithBandBtn = document.getElementById("pair-with-band-btn");
 const blePairingStatus = document.getElementById("ble-pairing-status");
@@ -178,12 +182,12 @@ function renderPatientTable(patientList) {
       <td class="py-4 px-4">
         <div class="patient-info flex items-center">
           <div class="avatar w-10 h-10 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center font-semibold mr-3">
-            ${patient.name.charAt(0)}
+            ${escapeHtml(patient.name.charAt(0))}
           </div>
           <div class="details">
-            <p class="font-medium text-gray-800">${patient.name}</p>
+            <p class="font-medium text-gray-800">${escapeHtml(patient.name)}</p>
             <div class="flex items-center gap-2">
-              <span class="text-xs text-gray-500">${patient.id}</span>
+              <span class="text-xs text-gray-500">${escapeHtml(patient.id)}</span>
               ${
                 isRecent
                   ? '<span class="text-xs px-1.5 py-0.5 bg-green-100 text-green-600 rounded-full">New</span>'
@@ -208,10 +212,10 @@ function renderPatientTable(patientList) {
               ? "alert-triangle"
               : "alert-circle"
           }" class="w-3 h-3 mr-1 inline-block"></i>
-          ${patient.bandStatus}
+          ${escapeHtml(patient.bandStatus)}
         </span>
       </td>
-      <td class="py-4 px-4 text-gray-800">${patient.hub}</td>
+      <td class="py-4 px-4 text-gray-800">${escapeHtml(patient.hub)}</td>
       <td class="py-4 px-4">
         <div class="rfid-verified flex items-center gap-2 text-sm ${
           patient.rfidVerified === "Yes" ? "text-green-600" : "text-red-600"
@@ -219,7 +223,7 @@ function renderPatientTable(patientList) {
           <i data-lucide="${
             patient.rfidVerified === "Yes" ? "check" : "x"
           }-circle"></i>
-          ${patient.rfidVerified}
+          ${escapeHtml(patient.rfidVerified)}
         </div>
       </td>
       <td class="py-4 px-4">
@@ -229,17 +233,17 @@ function renderPatientTable(patientList) {
           <i data-lucide="${
             patient.alert === "None" ? "check-circle" : "alert-circle"
           }"></i>
-          ${patient.alert}
+          ${escapeHtml(patient.alert)}
         </div>
       </td>
       <td class="py-4 px-4">
         <div class="actions flex gap-3 justify-end">
           <button class="edit p-2 rounded-lg hover:bg-orange-50 hover:text-orange-500 transition-all duration-200" 
-                 data-tooltip="Edit patient" data-id="${patient.id}">
+                 data-tooltip="Edit patient" data-id="${escapeHtml(patient.id)}">
             <i data-lucide="edit"></i>
           </button>
           <button class="delete p-2 rounded-lg hover:bg-red-50 hover:text-red-500 transition-all duration-200" 
-                 data-tooltip="Delete patient" data-id="${patient.id}">
+                 data-tooltip="Delete patient" data-id="${escapeHtml(patient.id)}">
             <i data-lucide="trash-2"></i>
           </button>
         </div>
@@ -622,7 +626,7 @@ function showNotification(message, type = "info") {
   // Set content
   notification.innerHTML = `
     <i data-lucide="${iconName}" class="h-5 w-5"></i>
-    <span class="font-medium">${message}</span>
+    <span class="font-medium">${escapeHtml(message)}</span>
   `;
 
   // Append to document
@@ -716,8 +720,8 @@ async function scanForBandPairing() {
 
       deviceElement.innerHTML = `
         <div>
-          <div class="font-medium">${deviceName}</div>
-          <div class="text-xs text-gray-500">${deviceId}</div>
+          <div class="font-medium">${escapeHtml(deviceName)}</div>
+          <div class="text-xs text-gray-500">${escapeHtml(deviceId)}</div>
         </div>
         <button class="select-band-btn px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600">
           Select
@@ -730,7 +734,7 @@ async function scanForBandPairing() {
         .addEventListener("click", () => {
           document.getElementById("bandUid").value = deviceName;
           console.log("Selected device:", deviceName);
-          blePairingStatus.innerHTML = `<div class="text-green-500">Selected band: ${deviceName}</div>`;
+          blePairingStatus.innerHTML = `<div class="text-green-500">Selected band: ${escapeHtml(deviceName)}</div>`;
           blePairingDevices.innerHTML = "";
 
           // Try to establish connection for monitoring disconnects
@@ -751,7 +755,7 @@ async function scanForBandPairing() {
     lucide.createIcons();
   } catch (error) {
     console.error("Bluetooth Error:", error);
-    blePairingStatus.innerHTML = `<div class="text-red-500">Error: ${error.message}</div>`;
+    blePairingStatus.innerHTML = `<div class="text-red-500">Error: ${escapeHtml(error.message)}</div>`;
   } finally {
     isPairing = false;
   }
@@ -929,7 +933,7 @@ function showEmergencyDisconnectionAlert(deviceName) {
       </div>
       <div>
         <h3 style="font-weight: bold; font-size: 1.25rem;">EMERGENCY ALERT</h3>
-        <p>Device "${deviceName}" unexpectedly disconnected!</p>
+        <p>Device "${escapeHtml(deviceName)}" unexpectedly disconnected!</p>
       </div>
     </div>
     <button style="background: none; border: none; color: white; cursor: pointer; padding: 0.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;" 
@@ -1127,13 +1131,13 @@ function renderPatientDetailPage(patientId) {
           <div class="flex justify-between items-start mb-6">
             <div class="flex items-center gap-4">
               <div class="avatar w-16 h-16 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center text-xl font-semibold">
-                ${patient.name.charAt(0)}
+                ${escapeHtml(patient.name.charAt(0))}
               </div>
               <div>
                 <h2 class="text-2xl font-semibold text-gray-800">${
                   patient.name
                 }</h2>
-                <p class="text-gray-500">${patient.id}</p>
+                <p class="text-gray-500">${escapeHtml(patient.id)}</p>
               </div>
             </div>
             <div class="flex gap-2">
@@ -1149,7 +1153,7 @@ function renderPatientDetailPage(patientId) {
           <div class="mb-6">
             <div class="status-badge ${statusClass} inline-block px-3 py-1 rounded-full text-sm">
               <i data-lucide="${statusIcon}" class="w-4 h-4 mr-1 inline-block"></i>
-              ${patient.bandStatus}
+              ${escapeHtml(patient.bandStatus)}
             </div>
             ${emergencyMessage}
           </div>
@@ -1170,7 +1174,7 @@ function renderPatientDetailPage(patientId) {
               </div>
               <div>
                 <p class="text-sm text-gray-500">Hub</p>
-                <p class="font-medium text-gray-800">${patient.hub}</p>
+                <p class="font-medium text-gray-800">${escapeHtml(patient.hub)}</p>
               </div>
             </div>
             <div class="space-y-4">
@@ -1215,7 +1219,7 @@ function renderPatientDetailPage(patientId) {
                 patient.bandStatus === "Out of Range" ? "yellow" : "red"
               }-500"></div>
               <div class="flex-1">
-                <p class="font-medium text-gray-800">${patient.bandStatus}</p>
+                <p class="font-medium text-gray-800">${escapeHtml(patient.bandStatus)}</p>
                 <p class="text-sm text-gray-500">Status changed</p>
               </div>
               <div class="text-sm text-gray-500">Now</div>
